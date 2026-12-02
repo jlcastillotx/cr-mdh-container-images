@@ -1,6 +1,7 @@
 # Imagen base de Drupal/PHP (pipeline 1 -> ECR "base-php-drupal").
 # La imagen de Drupal la usa con: ARG BASE_IMAGE / FROM ${BASE_IMAGE}
 # PHP 8.3 + Apache, con las extensiones que exige Drupal 10/11 y las de s3fs y Search API.
+# Base de datos: RDS for PostgreSQL (pdo_pgsql; Drupal usa el driver "pgsql").
 FROM public.ecr.aws/docker/library/php:8.3-apache-bookworm
 
 # Parches de seguridad del sistema base (el escaneo de ECR bloquea hallazgos CRITICAL).
@@ -8,11 +9,11 @@ RUN apt-get update \
     && apt-get upgrade -y \
     && apt-get install -y --no-install-recommends \
         libfreetype6-dev libjpeg62-turbo-dev libpng-dev libwebp-dev \
-        libzip-dev libicu-dev libonig-dev unzip git curl default-mysql-client \
+        libzip-dev libicu-dev libonig-dev libpq-dev unzip git curl postgresql-client \
     && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
-    && docker-php-ext-install -j"$(nproc)" gd pdo_mysql opcache zip intl mbstring bcmath exif \
-    && apt-get purge -y --auto-remove libfreetype6-dev libjpeg62-turbo-dev libpng-dev libwebp-dev libzip-dev libicu-dev libonig-dev \
-    && apt-get install -y --no-install-recommends libfreetype6 libjpeg62-turbo libpng16-16 libwebp7 libzip4 libicu72 libonig5 \
+    && docker-php-ext-install -j"$(nproc)" gd pdo_pgsql opcache zip intl mbstring bcmath exif \
+    && apt-get purge -y --auto-remove libfreetype6-dev libjpeg62-turbo-dev libpng-dev libwebp-dev libzip-dev libicu-dev libonig-dev libpq-dev \
+    && apt-get install -y --no-install-recommends libfreetype6 libjpeg62-turbo libpng16-16 libwebp7 libzip4 libicu72 libonig5 libpq5 \
     && rm -rf /var/lib/apt/lists/*
 
 # Composer (para instalar Drupal en la imagen de aplicación).
