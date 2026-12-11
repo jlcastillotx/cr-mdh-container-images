@@ -7,6 +7,9 @@ FROM public.ecr.aws/docker/library/node:22-alpine3.24
 # Parches de seguridad del sistema base (el escaneo de ECR bloquea hallazgos CRITICAL).
 RUN apk upgrade --no-cache \
     && apk add --no-cache tini curl
+# npm 11: el npm 10 que trae node:22 incluye cross-spawn 7.0.6 (CVE CRITICAL en Inspector); npm 11 ya no lo usa.
+RUN npm install -g npm@11 --no-audit --no-fund \
+    && npm cache clean --force
 
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \

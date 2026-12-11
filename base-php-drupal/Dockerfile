@@ -14,7 +14,10 @@ RUN apt-get update \
     && docker-php-ext-install -j"$(nproc)" gd pdo_pgsql opcache zip intl mbstring bcmath exif \
     && apt-get purge -y --auto-remove libfreetype6-dev libjpeg62-turbo-dev libpng-dev libwebp-dev libzip-dev libicu-dev libonig-dev libpq-dev \
     && apt-get install -y --no-install-recommends libfreetype6 libjpeg62-turbo libpng16-16 libwebp7 libzip4 libicu72 libonig5 libpq5 \
+    && apt-get purge -y --auto-remove linux-libc-dev \
     && rm -rf /var/lib/apt/lists/*
+# linux-libc-dev (cabeceras del kernel, solo para compilar) se quita: Inspector reporta en él los CVE del kernel
+# aunque el contenedor nunca usa ese kernel (Fargate usa el suyo).
 
 # Composer (para instalar Drupal en la imagen de aplicación).
 COPY --from=public.ecr.aws/docker/library/composer:2 /usr/bin/composer /usr/local/bin/composer
